@@ -354,6 +354,7 @@
           + '<a href="#cyber">一、資安警訊</a>'
           + '<a href="#drone">二、無人機與國安</a>'
           + '<a href="#facebook">三、靠北警察 3.0</a>'
+          + '<a href="#threads">四、Threads 輿情</a>'
           + '<a href="#top">回頂部 ↑</a>'
           + "</nav>";
       }
@@ -397,12 +398,28 @@
         }).join(""));
       }
 
+      function renderThreads(items) {
+        return grid(items.map(function (item, index) {
+          var hot = item && item.unit && String(item.unit).indexOf("本局") !== -1;
+          var tone = hot ? "warning" : "neutral";
+          var label = (hot ? "本局相關・" : "") + (has(item && item.category) ? item.category : "");
+          var heading = has(item && item.summary) ? item.summary : "貼文";
+          return '<article class="card ' + tone + wide(index, items.length) + '">'
+            + badge(label, tone)
+            + title(item, heading)
+            + source(item && item.meta)
+            + "</article>";
+        }).join(""));
+      }
+
       function buildPage(data) {
         var notice = String(data.facebookNotice == null ? "" : data.facebookNotice).trim();
         var noticeHtml = notice
           ? '<div class="callout info"><strong>今日狀態</strong>' + esc(notice) + "</div>"
           : "";
         var fbItems = asArray(data.facebook);
+        var threadsNotice = String(data.threadsSummary == null ? "" : data.threadsSummary).trim();
+        var thItems = asArray(data.threads);
 
         return ""
           + renderSummary(data.overview)
@@ -419,6 +436,11 @@
           + "<h2>三、社群輿情：靠北警察 3.0</h2>"
           + noticeHtml
           + (fbItems.length || !notice ? renderFacebook(fbItems) : emptyBlock())
+          + "</section>"
+          + '<section id="threads">'
+          + "<h2>四、社群輿情：Threads 台中警察・治安・交通</h2>"
+          + (threadsNotice ? '<div class="callout info"><strong>今日概況</strong>' + esc(threadsNotice) + "</div>" : "")
+          + (thItems.length || !threadsNotice ? renderThreads(thItems) : emptyBlock())
           + "</section>";
       }
 
