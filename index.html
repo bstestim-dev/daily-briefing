@@ -98,17 +98,16 @@
       border-top: 2px solid var(--border);
       border-bottom: 1px solid var(--border);
       display: flex;
-      gap: 8px;
-      overflow-x: auto;
+      flex-wrap: wrap;
+      gap: 6px;
       white-space: nowrap;
-      scrollbar-width: none;
     }
 
     .toc::-webkit-scrollbar { display: none; }
 
     .toc a {
       flex: 0 0 auto;
-      padding: 5px 12px;
+      padding: 5px 11px;
       border-radius: 999px;
       background: var(--surface);
       border: 1px solid var(--border);
@@ -352,10 +351,10 @@
       function renderToc() {
         return '<nav class="toc" aria-label="目錄">'
           + '<a href="#cyber">一、資安警訊</a>'
-          + '<a href="#drone">二、無人機與國安</a>'
-          + '<a href="#facebook">三、靠北警察 3.0</a>'
-          + '<a href="#threads">四、Threads 輿情</a>'
-          + '<a href="#top">回頂部 ↑</a>'
+          + '<a href="#drone">二、無人機</a>'
+          + '<a href="#facebook">三、靠北警察</a>'
+          + '<a href="#threads">四、Threads</a>'
+          + '<a href="#top">↑ 頂部</a>'
           + "</nav>";
       }
 
