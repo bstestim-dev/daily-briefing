@@ -432,12 +432,12 @@
           + renderDrone(asArray(data.drone))
           + "</section>"
           + '<section id="facebook">'
-          + "<h2>三、社群輿情：Facebook 警政粉專（靠北警察 3.0、靠北police之鴿的無奈）</h2>"
+          + "<h2>三、社群輿情(臉書)</h2>"
           + noticeHtml
           + (fbItems.length || !notice ? renderFacebook(fbItems) : emptyBlock())
           + "</section>"
           + '<section id="threads">'
-          + "<h2>四、社群輿情：Threads 台中警察・治安・交通</h2>"
+          + "<h2>四、社群輿情(Threads)</h2>"
           + (threadsNotice ? '<div class="callout info"><strong>今日概況</strong>' + esc(threadsNotice) + "</div>" : "")
           + (thItems.length || !threadsNotice ? renderThreads(thItems) : emptyBlock())
           + "</section>";
