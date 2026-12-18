@@ -85,6 +85,18 @@
     .summary ul { margin: 0; padding-left: 1.2em; }
     .summary li { margin: 7px 0; font-size: 0.95rem; line-height: 1.7; }
     .summary li::marker { color: var(--accent); }
+    .summary .win { margin: 2px 0 12px; font-size: 0.8rem; color: var(--muted); padding-bottom: 10px; border-bottom: 1px dashed #e3e6ec; }
+    .summary .grp { margin-top: 12px; }
+    .summary .grp:first-of-type { margin-top: 0; }
+    .summary .grp h3 { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin: 0 0 3px; padding: 3px 0 3px 9px; border-left: 4px solid var(--c); font-size: 0.95rem; font-weight: 700; color: #13254A; line-height: 1.4; }
+    .summary .cnt { font-size: 0.72rem; font-weight: 700; padding: 0 7px; border-radius: 999px; background: var(--bg2); color: var(--c); line-height: 1.6; }
+    .summary .grp ul { padding-left: 1.3em; }
+    .summary .grp li { margin: 5px 0; }
+    .summary .grp li::marker { color: var(--c); }
+    .summary .c1 { --c:#1F6FD1; --bg2:#e8f1fc; }
+    .summary .c2 { --c:#7C3AED; --bg2:#f1ebfd; }
+    .summary .c3 { --c:#13254A; --bg2:#e7eaf1; }
+    .summary .c4 { --c:#0F172A; --bg2:#e9ebef; }
 
     /* table of contents */
     .toc {
@@ -340,7 +352,26 @@
         return out;
       }
 
-      function renderSummary(overview) {
+      function renderSummary(overview, summaryGroups) {
+        var groups = summaryGroups && Array.isArray(summaryGroups.groups) ? summaryGroups.groups : null;
+        var grouped = groups && groups.some(function (group) {
+          return group && Array.isArray(group.items) && group.items.some(has);
+        });
+        if (grouped) {
+          var win = has(summaryGroups.window)
+            ? '<p class="win">' + esc(summaryGroups.window) + "</p>"
+            : "";
+          var body = groups.map(function (group, index) {
+            var items = group && Array.isArray(group.items) ? group.items.filter(has) : [];
+            if (!items.length) return "";
+            var n = index % 4 + 1;
+            var count = has(group.count) ? '<span class="cnt">' + esc(group.count) + "</span>" : "";
+            return '<div class="grp c' + n + '"><h3>' + esc(group.title) + count + "</h3><ul>"
+              + items.map(function (item) { return "<li>" + esc(item) + "</li>"; }).join("")
+              + "</ul></div>";
+          }).join("");
+          return '<div class="summary"><h2>今日摘要</h2>' + win + body + "</div>";
+        }
         var items = bullets(overview);
         if (!items.length) return "";
         return '<div class="summary"><h2>今日摘要</h2><ul>'
@@ -421,7 +452,7 @@
         var thItems = asArray(data.threads);
 
         return ""
-          + renderSummary(data.overview)
+          + renderSummary(data.overview, data.summaryGroups)
           + renderToc()
           + '<section id="cyber">'
           + "<h2>一、高風險與國內公務機關資安警訊</h2>"
