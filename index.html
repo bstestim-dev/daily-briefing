@@ -498,13 +498,14 @@
           + "</ul></div>";
       }
 
-      function renderToc(showPoliceIt) {
+      function renderToc(showPoliceIt, showOpinion) {
         return '<nav class="toc" aria-label="目錄">'
           + '<a href="#cyber">一、資安警訊</a>'
           + '<a href="#drone">二、無人機</a>'
-          + (showPoliceIt ? '<a href="#police-it">警政資訊與智慧警政</a>' : "")
-          + '<a href="#facebook">三、Facebook 粉專</a>'
-          + '<a href="#threads">四、Threads</a>'
+          + (showPoliceIt ? '<a href="#police-it">三、警政資訊與智慧警政</a>' : "")
+          + '<a href="#facebook">四、Facebook 粉專</a>'
+          + '<a href="#threads">五、Threads</a>'
+          + (showOpinion ? '<a href="#opinion-dist">六、本局輿情分布</a>' : "")
           + '<a href="#top">↑ 頂部</a>'
           + "</nav>";
       }
@@ -564,7 +565,7 @@
       function policeSection(policeIt) {
         if (!Array.isArray(policeIt)) return "";
         return '<section id="police-it">'
-          + "<h2>警政資訊與智慧警政</h2>"
+          + "<h2>三、警政資訊與智慧警政</h2>"
           + (policeIt.length ? renderPoliceIt(policeIt) : '<p class="empty">過去 24 小時無新增</p>')
           + "</section>";
       }
@@ -639,7 +640,7 @@
             + "</ul></details>";
         }
         return '<section id="opinion-dist">'
-          + "<h2>本局輿情分布</h2>"
+          + "<h2>六、本局輿情分布</h2>"
           + sub
           + '<div class="charts">'
           + chartBlock("依單位", dist.total, dist.byUnit, function () { return "#1d4ed8"; })
@@ -676,7 +677,7 @@
 
         return ""
           + renderSummary(data.overview, data.summaryGroups)
-          + renderToc(Array.isArray(data.policeIt))
+          + renderToc(Array.isArray(data.policeIt), !!(data.opinionDistribution && data.opinionDistribution.show === true))
           + '<section id="cyber">'
           + "<h2>一、高風險與國內公務機關資安警訊</h2>"
           + renderCyber(asArray(data.cyber))
@@ -687,12 +688,12 @@
           + "</section>"
           + policeSection(data.policeIt)
           + '<section id="facebook">'
-          + "<h2>三、社群輿情(臉書)</h2>"
+          + "<h2>四、社群輿情(臉書)</h2>"
           + noticeHtml
           + (fbItems.length || !notice ? renderFacebook(fbItems) : emptyBlock())
           + "</section>"
           + '<section id="threads">'
-          + "<h2>四、社群輿情(Threads)</h2>"
+          + "<h2>五、社群輿情(Threads)</h2>"
           + (threadsNotice ? '<div class="callout info"><strong>今日概況</strong>' + esc(threadsNotice) + "</div>" : "")
           + (thItems.length || !threadsNotice ? renderThreads(thItems) : emptyBlock())
           + "</section>"
