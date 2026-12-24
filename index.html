@@ -215,6 +215,124 @@
       border-radius: var(--radius);
     }
 
+    .card.police { border-left-color: #0d9488; }
+    .badge.police { background: #ccfbf1; color: #115e59; }
+
+    .od-sub {
+      margin: -4px 0 10px 14px;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .charts {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .chart {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      min-width: 0;
+    }
+
+    .chart h3 {
+      margin: 0 0 8px;
+      font-size: 0.92rem;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .chart h3 span { color: var(--muted); font-weight: 500; font-size: 0.78rem; }
+
+    .bar {
+      display: grid;
+      grid-template-columns: minmax(84px, 38%) 1fr auto;
+      align-items: center;
+      gap: 8px;
+      margin: 6px 0;
+      font-size: 0.84rem;
+    }
+
+    .bl { color: #33415c; }
+    .bt { display: block; height: 12px; background: #eef1f5; border-radius: 6px; overflow: hidden; }
+    .bf { display: block; height: 100%; border-radius: 6px; }
+    .bv { text-align: right; font-weight: 700; min-width: 1.4em; }
+
+    .od-panel {
+      margin-top: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .od-panel > b { font-size: 0.88rem; }
+
+    .days {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+      margin-top: 10px;
+    }
+
+    .days.fit { grid-template-columns: repeat(auto-fit, minmax(3.2rem, 1fr)); }
+
+    .dc { background: #f6f8fb; border-radius: 8px; text-align: center; padding: 5px 0; }
+    .dc b { display: block; font-size: 1rem; }
+    .dc span { font-size: 0.7rem; color: var(--muted); }
+
+    details.od-detail { margin-top: 10px; }
+    details.od-detail summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.88rem;
+      color: #1e40af;
+    }
+
+    .items { list-style: none; margin: 8px 0 0; padding: 0; }
+    .items li {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin: 6px 0;
+      font-size: 0.84rem;
+    }
+
+    .ih {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .chip {
+      background: #f1f5f9;
+      color: #33415c;
+      border-radius: 999px;
+      padding: 0 7px;
+      font-weight: 600;
+    }
+
+    .tone {
+      display: inline-block;
+      padding: 0 7px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.72rem;
+    }
+
+    .tone.pos { background: #dcfce7; color: #166534; }
+    .tone.neg { background: #fee2e2; color: #b91c1c; }
+    .tone.neu { background: #eef1f4; color: #4b5563; }
+
     .site-footer {
       display: flex;
       justify-content: space-between;
@@ -239,6 +357,7 @@
       section h2 { font-size: 1.15rem; }
       .card { padding: 14px 16px; }
       .card-title { font-size: 1.05rem; }
+      .charts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
   </style>
 </head>
@@ -428,6 +547,109 @@
         }).join(""));
       }
 
+      function renderPoliceIt(items) {
+        return grid(items.map(function (item, index) {
+          var heading = has(item && item.title) ? item.title : "（無標題）";
+          return '<article class="card police' + wide(index, items.length) + '">'
+            + (has(item && item.category) ? '<span class="badge police">' + esc(item.category) + "</span>" : "")
+            + title(item, heading)
+            + source(item && item.sourceTime)
+            + field("摘要", item && item.summary)
+            + field("對本局資訊室的意義", item && item.meaning, "act")
+            + "</article>";
+        }).join(""));
+      }
+
+      function policeSection(policeIt) {
+        if (!Array.isArray(policeIt)) return "";
+        return '<section id="police-it">'
+          + "<h2>警政資訊與智慧警政</h2>"
+          + (policeIt.length ? renderPoliceIt(policeIt) : '<p class="empty">過去 24 小時無新增</p>')
+          + "</section>";
+      }
+
+      function num(value) {
+        var n = Number(value);
+        return isFinite(n) ? n : 0;
+      }
+
+      function toneKind(tone) {
+        var t = String(tone == null ? "" : tone).trim();
+        if (t === "正面") return "pos";
+        if (t === "負面") return "neg";
+        return "neu";
+      }
+
+      function toneColor(label) {
+        var t = String(label == null ? "" : label).trim();
+        if (t === "正面") return "#16a34a";
+        if (t === "負面") return "#dc2626";
+        return "#94a3b8";
+      }
+
+      function chartBars(rows, colorFor) {
+        var list = asArray(rows);
+        var max = 0;
+        var i;
+        for (i = 0; i < list.length; i++) max = Math.max(max, num(list[i] && list[i].count));
+        return list.map(function (row) {
+          var count = num(row && row.count);
+          var width = max > 0 ? Math.round(count / max * 100) : 0;
+          var color = colorFor(row && row.label);
+          return '<div class="bar"><span class="bl">' + esc(row && row.label) + "</span>"
+            + '<span class="bt"><span class="bf" style="width:' + width + "%;background:" + color + '"></span></span>'
+            + '<span class="bv">' + esc(row && row.count) + "</span></div>";
+        }).join("");
+      }
+
+      function chartBlock(title, total, rows, colorFor) {
+        var sum = has(total) ? '<span>合計 ' + esc(total) + " 則</span>" : "";
+        return '<div class="chart"><h3>' + title + sum + "</h3>" + chartBars(rows, colorFor) + "</div>";
+      }
+
+      function renderOpinion(dist) {
+        if (!dist || dist.show !== true) return "";
+        var bits = [];
+        if (has(dist.window)) bits.push(esc(dist.window));
+        if (has(dist.sourceNote)) bits.push(esc(dist.sourceNote));
+        if (has(dist.total)) bits.push("共 " + esc(dist.total) + " 則");
+        var sub = bits.length ? '<p class="od-sub">' + bits.join("｜") + "</p>" : "";
+        var daily = asArray(dist.daily);
+        var days = daily.map(function (row) {
+          return '<div class="dc"><b>' + esc(row && row.count) + "</b><span>" + esc(row && row.day) + "</span></div>";
+        }).join("");
+        var dailyHtml = daily.length
+          ? '<div class="od-panel"><b>每日則數</b><div class="days' + (daily.length === 7 ? "" : " fit") + '">' + days + "</div></div>"
+          : "";
+        var items = asArray(dist.items);
+        var detail = "";
+        if (Array.isArray(dist.items)) {
+          detail = '<details class="od-detail"><summary>分類明細（' + esc(items.length) + " 則）</summary><ul class=\"items\">"
+            + items.map(function (item) {
+              var meta = [item && item.day, item && item.src].filter(has).map(esc).join("｜");
+              var text = has(item && item.text) ? item.text : "（無內容）";
+              return "<li><div class=\"ih\">"
+                + (meta ? "<span>" + meta + "</span>" : "")
+                + (has(item && item.unit) ? '<span class="chip">' + esc(item.unit) + "</span>" : "")
+                + (has(item && item.topic) ? '<span class="chip">' + esc(item.topic) + "</span>" : "")
+                + (has(item && item.tone) ? '<span class="tone ' + toneKind(item.tone) + '">' + esc(item.tone) + "</span>" : "")
+                + "</div>" + link(item && item.url, text) + "</li>";
+            }).join("")
+            + "</ul></details>";
+        }
+        return '<section id="opinion-dist">'
+          + "<h2>本局輿情分布</h2>"
+          + sub
+          + '<div class="charts">'
+          + chartBlock("依單位", dist.total, dist.byUnit, function () { return "#1d4ed8"; })
+          + chartBlock("依主題", dist.total, dist.byTopic, function () { return "#7c3aed"; })
+          + chartBlock("依語氣", dist.total, dist.byTone, toneColor)
+          + "</div>"
+          + dailyHtml
+          + detail
+          + "</section>";
+      }
+
       function renderThreads(items) {
         return grid(items.map(function (item, index) {
           var hot = item && item.unit && String(item.unit).indexOf("本局") !== -1;
@@ -462,6 +684,7 @@
           + "<h2>二、無人機資安與國安相關新聞</h2>"
           + renderDrone(asArray(data.drone))
           + "</section>"
+          + policeSection(data.policeIt)
           + '<section id="facebook">'
           + "<h2>三、社群輿情(臉書)</h2>"
           + noticeHtml
@@ -471,7 +694,8 @@
           + "<h2>四、社群輿情(Threads)</h2>"
           + (threadsNotice ? '<div class="callout info"><strong>今日概況</strong>' + esc(threadsNotice) + "</div>" : "")
           + (thItems.length || !threadsNotice ? renderThreads(thItems) : emptyBlock())
-          + "</section>";
+          + "</section>"
+          + renderOpinion(data.opinionDistribution);
       }
 
       function showError() {
