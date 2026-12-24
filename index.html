@@ -498,10 +498,11 @@
           + "</ul></div>";
       }
 
-      function renderToc() {
+      function renderToc(showPoliceIt) {
         return '<nav class="toc" aria-label="目錄">'
           + '<a href="#cyber">一、資安警訊</a>'
           + '<a href="#drone">二、無人機</a>'
+          + (showPoliceIt ? '<a href="#police-it">警政資訊與智慧警政</a>' : "")
           + '<a href="#facebook">三、Facebook 粉專</a>'
           + '<a href="#threads">四、Threads</a>'
           + '<a href="#top">↑ 頂部</a>'
@@ -675,7 +676,7 @@
 
         return ""
           + renderSummary(data.overview, data.summaryGroups)
-          + renderToc()
+          + renderToc(Array.isArray(data.policeIt))
           + '<section id="cyber">'
           + "<h2>一、高風險與國內公務機關資安警訊</h2>"
           + renderCyber(asArray(data.cyber))
