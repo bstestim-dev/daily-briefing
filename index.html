@@ -103,8 +103,9 @@ dt{font-size:15px;line-height:1.87;color:var(--muted)}
   .list{display:grid;grid-template-columns:1fr 1fr;gap:0 40px}
 }
 @media (max-width:699px){
-  .toc{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
-  .toc::-webkit-scrollbar{display:none}
+  .toc{flex-wrap:wrap;gap:6px;padding:8px 0}
+  .toc a{font-size:13.5px;padding:2px 9px;line-height:1.5}
+  section{scroll-margin-top:124px}
 }
 @media print{.pos,.toc{display:none}.top,.item{break-inside:avoid}}
 </style>
@@ -303,7 +304,7 @@ dt{font-size:15px;line-height:1.87;color:var(--muted)}
   }
   // 目錄只列頁面上實際有的章節，固定附「↑ 頂部」
   function tocHtml() {
-    var links = [["priority", "一、主管應知道的事"], ["bureau", "二、本局相關輿情"], ["cyber", "三、資安"], ["police", "四、警政資訊"], ["drone", "五、無人機"], ["local", "六、台中治安交通動態"], ["opinion", "七、本局輿情分布"]]
+    var links = [["priority", "一、重點"], ["bureau", "二、本局輿情"], ["cyber", "三、資安"], ["police", "四、警政資訊"], ["drone", "五、無人機"], ["local", "六、台中社群"], ["opinion", "七、輿情分布"]]
       .filter(function (d) { return document.getElementById(d[0]); })
       .map(function (d) { return '<a href="#' + d[0] + '">' + d[1] + "</a>"; });
     return '<nav class="toc" aria-label="快速跳轉">' + links.join("") + '<a href="#top">↑ 頂部</a></nav>';
