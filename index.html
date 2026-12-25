@@ -1,731 +1,318 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f6f7f9">
-  <meta name="robots" content="noindex, nofollow">
-  <title>每日資安與警政輿情晨報</title>
-  <style>
-    :root {
-      --bg: #f6f7f9;
-      --surface: #ffffff;
-      --border: #e3e6ec;
-      --accent: #1d4ed8;
-      --text: #1c2430;
-      --muted: #5c6778;
-      --danger: #dc2626;
-      --radius: 14px;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#14213d">
+<meta name="robots" content="noindex, nofollow">
+<title>每日資安與警政輿情晨報</title>
+<style>
+:root{
+  color-scheme:light;
+  --ink:#1a2433; --muted:#566274; --line:#d9dfe7; --navy:#12284b; --tint:#f3f6fa; --link:#1b56a8;
+  --act:#b3261e; --watch:#9a5800; --know:#4a5a70;   /* 需處理／需關注／知悉 */
+}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:18px/1.65 "PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",system-ui,sans-serif;line-break:strict;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}
+.wrap{max-width:1040px;margin:0 auto;padding:0 18px 40px}
+h1,h2,h3,p,dl,dd{margin:0}
+a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:#8fa3c0;text-underline-offset:5px}
+a:hover{color:var(--link);text-decoration-color:currentColor}
+a:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+[hidden]{display:none!important}
 
-    * { box-sizing: border-box; }
+/* 滑動位置提示 */
+.pos{position:fixed;inset:0 0 auto 0;z-index:10;background:var(--navy);color:#fff;font-size:15px;visibility:hidden}
+.pos.on{visibility:visible}
+.pos div{max-width:1040px;margin:0 auto;padding:7px 18px;display:flex;justify-content:space-between;gap:12px}
+.pos span{color:#c9d5e8;font-variant-numeric:tabular-nums}
 
-    html { scroll-behavior: smooth; }
+/* 刊頭與今日研判 */
+.head{background:var(--navy);color:#fff}
+.head .wrap{padding-top:16px;padding-bottom:0}
+.mast{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 20px;padding-bottom:10px;border-bottom:1px solid #41557a}
+.mast h1{font-size:17px;font-weight:700;line-height:1.6}
+.time{font-size:14px;line-height:1.9;color:#c9d5e8;font-variant-numeric:tabular-nums}
+.note{padding:0 0 18px;font-size:17px;line-height:1.6;color:#dbe4f2}
+.headline{padding:16px 0 6px;font-size:24px;line-height:1.5;font-weight:700;text-wrap:pretty}
+.nums{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border-top:1px solid #41557a}
+.nums div{padding:10px 0 12px;font-size:15px;line-height:1.35;color:#c9d5e8}
+.nums b{display:block;font-size:28px;line-height:1.25;color:#fff;font-variant-numeric:tabular-nums}
 
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      font-size: 16px;
-      line-height: 1.6;
-      border-top: 4px solid var(--accent);
-      word-break: normal;
-      line-break: strict;
-    }
+/* 區塊標題 */
+section{margin-top:30px;scroll-margin-top:48px}
+#top{scroll-margin-top:0}
 
-    .container {
-      max-width: 1080px;
-      margin: 0 auto;
-      padding: 18px 14px 40px;
-    }
+/* 快速跳轉目錄 */
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.toc a{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 13px;font-size:15px;line-height:1.6;color:var(--ink);text-decoration:none;white-space:nowrap}
+.toc a:hover,.toc a:focus-visible{border-color:var(--navy);color:var(--navy)}
+.moved{padding:12px 0;font-size:16px;line-height:1.6;color:var(--muted)}
+.subh{margin-top:18px;font-size:16px;color:var(--navy)}
+h2{display:flex;justify-content:space-between;align-items:baseline;font-size:20px;line-height:1.4;color:var(--navy);padding-bottom:7px;border-bottom:2px solid var(--navy)}
+h2 span{font-size:15px;font-weight:400;color:var(--muted)}
+.tone{display:inline-block;font-size:14px;font-weight:700;line-height:1.5;padding:0 7px;border:1px solid;border-radius:3px;white-space:nowrap}
+.tone.neg{color:var(--act)} .tone.good{color:#1c6b3c}
+.lv{display:inline-block;font-size:14px;font-weight:700;line-height:1.65;padding:0 8px;border-radius:3px;white-space:nowrap;color:#fff}
+.lv.act{background:var(--act)} .lv.watch{background:var(--watch)} .lv.know{background:var(--know)}
+.meta{font-size:15px;line-height:1.6;color:var(--muted)}
 
-    header h1 {
-      margin: 0 0 4px;
-      font-size: 1.3rem;
-      line-height: 1.35;
-      font-weight: 700;
-    }
+/* 主管應知道的事 */
+.top{display:grid;grid-template-columns:34px 1fr;padding:18px 0;border-bottom:1px solid var(--line)}
+.no{font-size:30px;line-height:1;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums}
+.top .eyebrow{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px}
+.top h3{color:var(--navy);font-size:21px;line-height:1.45;margin:6px 0 4px}
+.top dl{grid-column:1/-1;margin-top:12px;background:var(--tint);border-radius:4px;padding:10px 14px}
+.top dl div{display:grid;grid-template-columns:4.9em 1fr;font-size:17px}
+.top dl div+div{margin-top:4px}
+dt{font-size:15px;line-height:1.87;color:var(--muted)}
+.top .do dd{font-weight:700;color:var(--navy)}
+.legend{margin-top:10px;font-size:14px;line-height:1.7;color:var(--muted)}
+.none{padding:14px 0}
 
-    .checked {
-      margin: 0;
-      color: var(--muted);
-      font-size: 0.85rem;
-    }
+/* 分類內容 */
+.item{padding:13px 0;border-bottom:1px solid var(--line)}
+.item h3{font-size:19px;line-height:1.5;color:var(--navy)}
+.item .lv,.item .tone{margin-right:8px;vertical-align:2px}
+.item p{margin-top:3px;font-size:18px}
+.item .adv{color:var(--navy)}
+.item .meta{font-size:15px;margin-top:4px}
+.small .item h3{font-size:17px}
+.small .item p{font-size:16px}
+.small .item .meta{font-size:14px}
 
-    .checked.error {
-      margin-top: 14px;
-      padding: 12px 14px;
-      color: #991b1b;
-      background: #fef2f2;
-      border: 1px solid #fecaca;
-      border-radius: var(--radius);
-    }
+/* 輿情分布 */
+.bars{margin-top:12px}
+.bars h3{font-size:16px}
+.bar{display:grid;grid-template-columns:minmax(84px,34%) 1fr 2em;gap:8px;align-items:center;font-size:15px;margin:4px 0}
+.bar i{display:block;height:12px;border-radius:0 3px 3px 0;background:var(--navy);min-width:2px}
+.bar b{text-align:right;font-variant-numeric:tabular-nums}
+.tail{margin-top:30px;font-size:14px;line-height:1.7;color:var(--muted)}
+.warn{color:var(--act);font-weight:700}
+.err{margin:24px 0;padding:14px 16px;border:1px solid var(--act);color:var(--act);border-radius:4px}
 
-    a { color: var(--accent); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    a:focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
-      border-radius: 2px;
-    }
-
-    p, li, h3, .k, .callout { overflow-wrap: anywhere; }
-
-    /* summary */
-    .summary {
-      margin-top: 20px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px 18px;
-    }
-
-    .summary h2 { margin: 0 0 8px; font-size: 0.95rem; color: var(--muted); }
-    .summary ul { margin: 0; padding-left: 1.2em; }
-    .summary li { margin: 7px 0; font-size: 0.95rem; line-height: 1.7; }
-    .summary li::marker { color: var(--accent); }
-    .summary .win { margin: 2px 0 12px; font-size: 0.8rem; color: var(--muted); padding-bottom: 10px; border-bottom: 1px dashed #e3e6ec; }
-    .summary .grp { margin-top: 12px; }
-    .summary .grp:first-of-type { margin-top: 0; }
-    .summary .grp h3 { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin: 0 0 3px; padding: 3px 0 3px 9px; border-left: 4px solid var(--c); font-size: 0.95rem; font-weight: 700; color: #13254A; line-height: 1.4; }
-    .summary .cnt { font-size: 0.72rem; font-weight: 700; padding: 0 7px; border-radius: 999px; background: var(--bg2); color: var(--c); line-height: 1.6; }
-    .summary .grp ul { padding-left: 1.3em; }
-    .summary .grp li { margin: 5px 0; }
-    .summary .grp li::marker { color: var(--c); }
-    .summary .c1 { --c:#1F6FD1; --bg2:#e8f1fc; }
-    .summary .c2 { --c:#7C3AED; --bg2:#f1ebfd; }
-    .summary .c3 { --c:#13254A; --bg2:#e7eaf1; }
-    .summary .c4 { --c:#0F172A; --bg2:#e9ebef; }
-
-    /* table of contents */
-    .toc {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      margin: 28px -14px 0;
-      padding: 10px 14px;
-      background: rgba(246, 247, 249, 0.96);
-      backdrop-filter: blur(6px);
-      border-top: 2px solid var(--border);
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      white-space: nowrap;
-    }
-
-    .toc::-webkit-scrollbar { display: none; }
-
-    .toc a {
-      flex: 0 0 auto;
-      padding: 5px 11px;
-      border-radius: 999px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: #33415c;
-    }
-
-    .toc a:hover {
-      text-decoration: none;
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    section { margin-top: 22px; scroll-margin-top: 56px; }
-
-    section h2 {
-      margin: 0 0 10px;
-      padding-left: 10px;
-      border-left: 4px solid var(--accent);
-      font-size: 1.05rem;
-      line-height: 1.4;
-      font-weight: 700;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-    }
-
-    /* cards */
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-left-width: 5px;
-      border-radius: var(--radius);
-      padding: 12px 14px;
-      min-width: 0;
-    }
-
-    .card.danger { border-left-color: var(--danger); }
-    .card.warning { border-left-color: #d4a017; }
-    .card.neutral { border-left-color: #9aa4b2; }
-
-    .badge {
-      display: inline-block;
-      padding: 2px 10px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      line-height: 1.55;
-    }
-
-    .badge.danger { background: #fee2e2; color: #b91c1c; }
-    .badge.warning { background: #fef3c7; color: #92400e; }
-    .badge.neutral { background: #eef1f4; color: #4b5563; }
-
-    .card-title { margin: 6px 0 2px; font-size: 1rem; line-height: 1.45; font-weight: 700; }
-    .card-title a { font-weight: 700; }
-
-    .src { margin: 0 0 8px; color: var(--muted); font-size: 0.78rem; line-height: 1.5; }
-
-    .blk { margin-top: 6px; padding: 7px 10px; background: #f6f8fb; border-radius: 8px; }
-    .blk.act { background: #eef4ff; }
-    .blk .k { display: block; font-size: 0.72rem; font-weight: 700; color: var(--muted); letter-spacing: 0.06em; }
-    .blk.act .k { color: #1e40af; }
-    .blk p { margin: 1px 0 0; font-size: 0.9rem; line-height: 1.6; }
-
-    .callout {
-      border-radius: var(--radius);
-      padding: 10px 14px;
-      margin-bottom: 10px;
-      font-size: 0.9rem;
-    }
-
-    .callout strong { margin-right: 0.45em; }
-
-    .callout.info {
-      background: #eef4ff;
-      border: 1px solid #d4e3ff;
-      border-left: 4px solid var(--accent);
-      color: #1e3a8a;
-    }
-
-    .empty {
-      margin: 0;
-      padding: 12px;
-      text-align: center;
-      color: var(--muted);
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-    }
-
-    .card.police { border-left-color: #0d9488; }
-    .badge.police { background: #ccfbf1; color: #115e59; }
-
-    .od-sub {
-      margin: -4px 0 10px 14px;
-      color: var(--muted);
-      font-size: 0.8rem;
-    }
-
-    .charts {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-    }
-
-    .chart {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 12px 14px;
-      min-width: 0;
-    }
-
-    .chart h3 {
-      margin: 0 0 8px;
-      font-size: 0.92rem;
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .chart h3 span { color: var(--muted); font-weight: 500; font-size: 0.78rem; }
-
-    .bar {
-      display: grid;
-      grid-template-columns: minmax(84px, 38%) 1fr auto;
-      align-items: center;
-      gap: 8px;
-      margin: 6px 0;
-      font-size: 0.84rem;
-    }
-
-    .bl { color: #33415c; }
-    .bt { display: block; height: 12px; background: #eef1f5; border-radius: 6px; overflow: hidden; }
-    .bf { display: block; height: 100%; border-radius: 6px; }
-    .bv { text-align: right; font-weight: 700; min-width: 1.4em; }
-
-    .od-panel {
-      margin-top: 10px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
-    }
-
-    .od-panel > b { font-size: 0.88rem; }
-
-    .days {
-      display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-      gap: 4px;
-      margin-top: 10px;
-    }
-
-    .days.fit { grid-template-columns: repeat(auto-fit, minmax(3.2rem, 1fr)); }
-
-    .dc { background: #f6f8fb; border-radius: 8px; text-align: center; padding: 5px 0; }
-    .dc b { display: block; font-size: 1rem; }
-    .dc span { font-size: 0.7rem; color: var(--muted); }
-
-    details.od-detail { margin-top: 10px; }
-    details.od-detail summary {
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 0.88rem;
-      color: #1e40af;
-    }
-
-    .items { list-style: none; margin: 8px 0 0; padding: 0; }
-    .items li {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 10px;
-      margin: 6px 0;
-      font-size: 0.84rem;
-    }
-
-    .ih {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-      align-items: center;
-      font-size: 0.74rem;
-      color: var(--muted);
-      margin-bottom: 2px;
-    }
-
-    .chip {
-      background: #f1f5f9;
-      color: #33415c;
-      border-radius: 999px;
-      padding: 0 7px;
-      font-weight: 600;
-    }
-
-    .tone {
-      display: inline-block;
-      padding: 0 7px;
-      border-radius: 999px;
-      font-weight: 700;
-      font-size: 0.72rem;
-    }
-
-    .tone.pos { background: #dcfce7; color: #166534; }
-    .tone.neg { background: #fee2e2; color: #b91c1c; }
-    .tone.neu { background: #eef1f4; color: #4b5563; }
-
-    .site-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-top: 30px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
-      color: var(--muted);
-      font-size: 0.85rem;
-    }
-
-    @media (min-width: 768px) {
-      .container { padding: 28px 20px 48px; }
-      header h1 { font-size: 1.7rem; }
-      .summary { margin-top: 24px; padding: 20px 26px; }
-      .summary li { font-size: 1rem; margin: 8px 0; }
-      .toc { margin: 32px 0 0; padding: 12px 0; background: var(--bg); }
-      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
-      .card.wide { grid-column: 1 / -1; }
-      section h2 { font-size: 1.15rem; }
-      .card { padding: 14px 16px; }
-      .card-title { font-size: 1.05rem; }
-      .charts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    }
-  </style>
+@media(min-width:768px){
+  .headline{font-size:29px;padding:20px 0 6px}
+  .note{padding-bottom:22px}
+  .mast h1{font-size:19px}
+  .top{grid-template-columns:48px 1.25fr 1fr;padding:20px 0}
+  .no{font-size:38px}
+  .top dl{grid-column:auto;margin:0 0 0 32px;padding:12px 18px;align-self:start}
+  .list{display:grid;grid-template-columns:1fr 1fr;gap:0 40px}
+}
+@media print{.pos,.toc{display:none}.top,.item{break-inside:avoid}}
+</style>
 </head>
 <body>
-  <div class="container">
-    <header id="top">
-      <h1 id="page-title">每日資安與警政輿情晨報</h1>
-      <p id="page-meta" class="checked">載入中…</p>
-    </header>
+<div id="top"></div>
+<div id="pos" class="pos" aria-hidden="true"><div><b id="pos-name"></b><span id="pos-num"></span></div></div>
+<header class="head"><div class="wrap">
+  <div class="mast"><h1 id="title">每日資安與警政輿情晨報</h1><p id="time" class="time">載入中…</p></div>
+  <p id="headline" class="headline" hidden></p>
+  <p id="note" class="note" hidden></p>
+  <div id="nums" class="nums" hidden></div>
+</div></header>
+<main id="app" class="wrap"></main>
 
-    <main id="app" hidden></main>
+<script>
+(function () {
+  "use strict";
+  var API = "https://script.google.com/macros/s/AKfycbymy9gY5jH8cPGqr59DLvntvssbjXX3qwRBuvK-rA2i7Ja8siD5zMFpegdZux9KMlM1Kw/exec?format=json";
+  var $ = function (id) { return document.getElementById(id); };
 
-    <footer class="site-footer">
-      <span>每日資安與警政輿情晨報</span>
-      <a href="#top">回到頂部 ↑</a>
-    </footer>
-  </div>
+  function str(v) { return v == null ? "" : String(v).trim(); }
+  function arr(v) { return Array.isArray(v) ? v.filter(function (x) { return x && typeof x === "object"; }) : []; }
+  function esc(v) {
+    return str(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  // 先跳脫再處理 **粗體**，資料內的 HTML 不會被執行
+  function rich(v) { return esc(v).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>"); }
+  // 標題本身就是原文連結；沒有合法網址時只顯示文字
+  function linked(url, html) {
+    var u = str(url);
+    return /^https?:\/\/[^\s"'<>\\]+$/i.test(u) ? '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + html + "</a>" : html;
+  }
+  function toneTag(v) {
+    var t = str(v);
+    return t === "負面" ? '<span class="tone neg">負面</span>' : t === "正面" ? '<span class="tone good">正面</span>' : "";
+  }
+  function join(parts) { return parts.filter(Boolean).join("｜"); }
 
-  <script>
-    (function () {
-      var API = "https://script.google.com/macros/s/AKfycbymy9gY5jH8cPGqr59DLvntvssbjXX3qwRBuvK-rA2i7Ja8siD5zMFpegdZux9KMlM1Kw/exec?format=json";
-      var titleEl = document.getElementById("page-title");
-      var metaEl = document.getElementById("page-meta");
-      var appEl = document.getElementById("app");
+  var LEVELS = { "需處理": ["act", 0], "需關注": ["watch", 1], "知悉": ["know", 2] };
+  function chip(level) {
+    var l = LEVELS[str(level)];
+    return l ? '<span class="lv ' + l[0] + '">' + esc(level) + "</span>" : ""; // 沒有等級就不顯示，不自行推測
+  }
+  // 依等級排序；同級時負面優先，其餘維持原順序
+  function sorted(items) {
+    function rank(x) { return (LEVELS[str(x.attention)] || [0, 3])[1] * 2 + (str(x.sentiment) === "負面" ? 0 : 1); }
+    return items.map(function (x, i) { return [x, i]; })
+      .sort(function (a, b) { return rank(a[0]) - rank(b[0]) || a[1] - b[1]; })
+      .map(function (p) { return p[0]; });
+  }
+  function isBureau(x) { return str(x.unit).indexOf("本局") !== -1; }
 
-      function esc(value) {
-        return String(value == null ? "" : value)
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;")
-          .replace(/'/g, "&#39;");
-      }
+  function row(label, text, cls) {
+    return str(text) ? '<div class="' + (cls || "") + '"><dt>' + label + "</dt><dd>" + rich(text) + "</dd></div>" : "";
+  }
 
-      function has(value) {
-        return value != null && String(value).trim() !== "";
-      }
+  function priorityHtml(data) {
+    var h = '<section id="priority" data-name="一、主管應知道的事"><h2>一、主管應知道的事</h2>';
+    if (Array.isArray(data.priority)) {
+      var list = arr(data.priority).slice(0, 3);
+      if (!list.length) return h + '<p class="none">今日沒有需要主管特別留意的事項。</p></section>';
+      return h + list.map(function (p, i) {
+        return '<article class="top" data-item><div class="no">' + (i + 1) + '</div><div><p class="eyebrow">' + chip(p.level) + toneTag(p.sentiment) + '<span class="meta">' + esc(p.source) + "</span></p><h3>" + linked(p.url, esc(p.title)) + "</h3><p>" + rich(p.what) + "</p></div><dl>"
+          + row("本局關聯", p.relation) + row("建議", p.action, "do") + "</dl></article>";
+      }).join("")
+        + '<p class="legend">需處理：已影響本局或有期限｜需關注：可能影響本局，宜先了解｜知悉：供參考。本分級僅供閱讀晨報使用，非資通安全事件通報等級。</p></section>';
+    }
+    // 舊資料相容：還沒有 priority 時，改用既有的 priorityAction
+    var old = str(data.priorityAction).split(/(?:^|\s|。)(?=[1-9]\.\s)/).map(function (s) { return s.replace(/^[1-9]\.\s*/, "").trim(); }).filter(Boolean);
+    if (!old.length) return "";
+    return h + old.map(function (t, i) { return '<article class="top" data-item><div class="no">' + (i + 1) + '</div><p>' + esc(t) + "</p></article>"; }).join("") + "</section>";
+  }
 
-      function safeUrl(url) {
-        var raw = String(url == null ? "" : url).trim();
-        if (!/^https?:\/\/[^\s"'<>\\]+$/i.test(raw)) return "";
-        return esc(raw);
-      }
+  function itemHtml(x) {
+    var title = str(x.title), body = str(x.brief) || str(x.impact) || str(x.summary);
+    if (!title) { title = body; body = ""; }
+    var advice = str(x.advice) || str(x.action) || str(x.meaning);
+    var label = str(x.category);
+    return '<article class="item" data-item><h3>' + (str(x.attention) === "知悉" ? "" : chip(x.attention)) + toneTag(x.sentiment) + linked(x.url, rich(title || "（無標題）")) + "</h3>"
+      + (body ? "<p>" + rich(body) + "</p>" : "")
+      + (advice ? '<p class="adv"><b>建議：</b>' + rich(advice) + "</p>" : "")
+      + '<p class="meta">' + join([esc(label), esc(x.sourceTime || x.meta || [x.id, x.time].map(str).filter(Boolean).join("｜"))].filter(Boolean)) + "</p></article>";
+  }
+  // 已列入重點的不再重複，標題改為「另 N 則」；整類都列入重點時保留區塊並留一行提示
+  function section(id, name, items, small) {
+    if (!items.length) return ""; // 原本 0 則：不建空區塊，只在頁尾說明
+    var rest = items.filter(function (x) { return !x._top; });
+    var open = '<section id="' + id + '" data-name="' + name + '"' + (small ? ' class="small"' : "") + "><h2>" + name;
+    if (!rest.length) {
+      var refs = items.map(function (x) { return Number(x.priorityRef); }).filter(function (n, i, a) { return n >= 1 && a.indexOf(n) === i; }).sort(function (a, b) { return a - b; });
+      return open + "<span>已列入重點</span></h2><p class=\"moved\" data-item>本日 " + items.length + " 則已列入「一、主管應知道的事」第 " + refs.join("、") + " 則。</p></section>";
+    }
+    return open + "<span>" + (rest.length < items.length ? "另 " : "") + rest.length + ' 則</span></h2><div class="list">'
+      + rest.map(itemHtml).join("") + "</div></section>";
+  }
 
-      function link(url, text) {
-        var href = safeUrl(url);
-        if (!href) return esc(text);
-        return '<a href="' + href + '" target="_blank" rel="noopener">' + esc(text) + "</a>";
-      }
+  var TONE_COLORS = { "正面": "#1c6b3c", "負面": "#b3261e", "中性": "#566274" };
+  function bars(name, rows, byTone) {
+    rows = arr(rows);
+    if (!rows.length) return "";
+    var max = Math.max.apply(null, rows.map(function (r) { return Number(r.count) || 0; })) || 1;
+    return '<div class="bars"><h3>' + name + "</h3>" + rows.map(function (r) {
+      var n = Number(r.count) || 0;
+      return '<div class="bar"><span>' + esc(r.label) + '</span><span><i style="width:' + Math.round(n / max * 100) + '%' + (byTone && TONE_COLORS[str(r.label)] ? ';background:' + TONE_COLORS[str(r.label)] : '') + '"></i></span><b>' + n + "</b></div>";
+    }).join("") + "</div>";
+  }
+  function distHtml(d) {
+    if (!d || d.show !== true) return "";
+    var all = arr(d.items), order = { "負面": 0, "正面": 1, "中性": 2 };
+    var rank = function (x) { var t = str(x.tone); return t in order ? order[t] : 3; };
+    var listed = all.map(function (x, i) { return [x, i]; }).sort(function (a, b) { return rank(a[0]) - rank(b[0]) || a[1] - b[1]; });
+    return '<section id="opinion" class="small" data-name="七、本局輿情分布"><h2>七、本局輿情分布</h2><p class="meta">' + join([esc(d.window), esc(d.sourceNote), str(d.total) ? "共 " + esc(d.total) + " 則" : ""]) + "</p>"
+      + '<div class="none">' + bars("依單位", d.byUnit) + bars("依主題", d.byTopic) + bars("依語氣", d.byTone, true)
+      + bars("每日則數", arr(d.daily).map(function (r) { return { label: r.day, count: r.count }; })) + "</div>"
+      + (listed.length ? '<h3 class="subh">近 7 日明細（共 ' + listed.length + ' 則，負面優先）</h3><div class="list">' + listed.map(function (p) {
+        var x = p[0];
+        return '<article class="item" data-item><p>' + linked(x.url, esc(x.text || "（無內容）")) + '</p><p class="meta">' + join([esc(x.tone), esc(x.unit), esc(x.topic), esc(x.day), esc(x.src)]) + "</p></article>";
+      }).join("") + "</div>" : "")
+      + "</section>";
+  }
 
-      function toneOf(item) {
-        var tone = item && item.tone;
-        return tone === "danger" || tone === "warning" ? tone : "neutral";
-      }
+  // 0 則與「抓取失敗」必須分開寫，避免主管誤以為沒事
+  function statusHtml(data) {
+    var st = data.sourceStatus || {}, out = [];
+    [["facebook", "臉書粉專", "無台中相關貼文"], ["threads", "Threads", "無台中相關貼文"], ["cyber", "資安", "收錄時段內無新增"], ["policeIt", "警政資訊", "收錄時段內無新增"], ["drone", "無人機", "收錄時段內無新增"]].forEach(function (c) {
+      var s = st[c[0]] || {}, n = arr(data[c[0]]).length;
+      if (s.state === "failed") out.push('<p class="warn">' + c[1] + "：今日未能取得完整資料，不代表沒有相關內容。</p>");
+      else if (!n && s.state === "ok") out.push("<p>" + c[1] + "：" + (Number(s.checked) > 0 ? "檢視 " + Number(s.checked) + " 則，" : "") + c[2] + "。</p>");
+      else if (!n) out.push("<p>" + c[1] + "：" + (c[0] === "facebook" && str(data.facebookNotice) ? esc(data.facebookNotice).replace(/。\s*$/, "") : "本日無資料") + "。</p>");
+    });
+    return '<footer class="tail">' + out.join("") + "<p>社群貼文只收錄與台中相關的內容。標題與摘要經整理，點標題可看原文。</p></footer>";
+  }
 
-      function badge(text, tone) {
-        if (!has(text)) return "";
-        return '<span class="badge ' + tone + '">' + esc(text) + "</span>";
-      }
+  function trackPosition() {
+    var items = [];
+    document.querySelectorAll("section[data-name]").forEach(function (s) {
+      var list = s.querySelectorAll("[data-item]");
+      list.forEach(function (el, i) { items.push([el, s.dataset.name, (i + 1) + " / " + list.length]); });
+    });
+    var waiting = false;
+    function update() {
+      waiting = false;
+      var cur = null, line = window.innerHeight * 0.4;
+      items.forEach(function (x) { if (x[0].getBoundingClientRect().top <= line) cur = x; });
+      if (cur && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = items[items.length - 1];
+      var show = !!cur && document.querySelector(".head").getBoundingClientRect().bottom < 0;
+      $("pos").classList.toggle("on", show);
+      if (show) { $("pos-name").textContent = cur[1]; $("pos-num").textContent = cur[2]; }
+    }
+    window.addEventListener("scroll", function () { if (!waiting) { waiting = true; requestAnimationFrame(update); } }, { passive: true });
+    update();
+  }
 
-      function asArray(value) {
-        return Array.isArray(value) ? value : [];
-      }
+  function render(data) {
+    if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("invalid data");
+    var social = arr(data.threads).concat(arr(data.facebook));
+    var bureau = social.filter(isBureau), local = social.filter(function (x) { return !isBureau(x); });
+    var cyber = arr(data.cyber), police = arr(data.policeIt), drone = arr(data.drone);
+    document.title = "每日資安與警政輿情晨報 — " + str(data.date);
+    $("title").textContent = "每日資安與警政輿情晨報　" + str(data.date);
+    var win = str(data.window) || str(data.summaryGroups && data.summaryGroups.window).replace(/^收錄窗口\s*/, "");
+    $("time").textContent = win ? "收錄時段 " + win.replace("（台灣時間）", "") : "更新時間 " + str(data.checkedAt);
+    // 結論一句、補充一句；沒有 headlineNote 時，以第一個句號切開
+    var cut = str(data.headline).match(/^(.*?。)?([\s\S]*)$/), lead = cut[1] || cut[2], more = str(data.headlineNote) || (cut[1] ? cut[2] : "");
+    if (!str(data.headline)) {
+      // 舊資料備援：沒有 headline 時取 overview 第一句；開頭的「收錄窗口…。」只是時段，略過
+      var ov = str(data.overview).replace(/^收錄窗口[^。]*。\s*/, "");
+      var first = ov.split("。")[0].trim();
+      if (first) { lead = first.length > 45 ? first.slice(0, 44) + "…" : first + "。"; more = str(data.headlineNote); }
+    }
+    $("headline").hidden = true; $("note").hidden = true;
+    if (lead) { $("headline").innerHTML = rich(lead); $("headline").hidden = false; }
+    if (more) { $("note").innerHTML = rich(more); $("note").hidden = false; }
 
-      function emptyBlock() {
-        return '<p class="empty">本日無資料</p>';
-      }
+    var top = arr(data.priority).slice(0, 3), all = social.concat(cyber, police, drone);
+    all.forEach(function (x) { x._top = !!top[Number(x.priorityRef) - 1]; });
+    var levels = top.map(function (p) { return str(p.level); }).concat(all.filter(function (x) { return !x._top; }).map(function (x) { return str(x.attention); }));
+    // 每一則都有等級才顯示等級統計；缺等級時改顯示各類則數，不自行推測
+    var graded = Array.isArray(data.priority) && levels.every(function (l) { return LEVELS[l]; });
+    $("nums").innerHTML = (graded
+      ? Object.keys(LEVELS).map(function (k) { return [k, levels.filter(function (l) { return l === k; }).length]; })
+      : [["本局輿情", bureau.length], ["資安", cyber.length], ["警政資訊", police.length], ["無人機", drone.length]]
+    ).map(function (n) { return "<div><b>" + n[1] + "</b>" + n[0] + "</div>"; }).join("");
+    $("nums").hidden = false;
+    $("app").innerHTML = priorityHtml(data)
+      + section("bureau", "二、本局相關輿情", sorted(bureau))
+      + section("cyber", "三、資安", sorted(cyber))
+      + section("police", "四、警政資訊", sorted(police))
+      + section("drone", "五、無人機", sorted(drone), true)
+      + section("local", "六、台中治安與交通社群動態（未點名本局）", sorted(local), true)
+      + distHtml(data.opinionDistribution)
+      + statusHtml(data);
+    $("app").insertAdjacentHTML("afterbegin", tocHtml());
+    trackPosition();
+  }
+  // 目錄只列頁面上實際有的章節，固定附「↑ 頂部」
+  function tocHtml() {
+    var links = [["priority", "一、主管應知道的事"], ["bureau", "二、本局相關輿情"], ["cyber", "三、資安"], ["police", "四、警政資訊"], ["drone", "五、無人機"], ["local", "六、台中治安交通動態"], ["opinion", "七、本局輿情分布"]]
+      .filter(function (d) { return document.getElementById(d[0]); })
+      .map(function (d) { return '<a href="#' + d[0] + '">' + d[1] + "</a>"; });
+    return '<nav class="toc" aria-label="快速跳轉">' + links.join("") + '<a href="#top">↑ 頂部</a></nav>';
+  }
 
-      function field(label, text, extra) {
-        if (!has(text)) return "";
-        return '<div class="blk' + (extra ? " " + extra : "") + '"><span class="k">' + esc(label)
-          + "</span><p>" + esc(text) + "</p></div>";
-      }
+  function fail() {
+    $("time").textContent = "";
+    $("headline").hidden = true; $("note").hidden = true; $("nums").hidden = true;
+    $("app").innerHTML = '<p class="err">資料載入失敗，請稍後重新整理頁面。</p>';
+  }
 
-      function source(text) {
-        return has(text) ? '<p class="src">' + esc(text) + "</p>" : "";
-      }
-
-      function title(item, text) {
-        return '<h3 class="card-title">' + link(item && item.url, text) + "</h3>";
-      }
-
-      function grid(cards) {
-        return cards ? '<div class="grid">' + cards + "</div>" : emptyBlock();
-      }
-
-      // First card spans both columns when the count is odd, so the grid has no orphan.
-      function wide(index, count) {
-        return index === 0 && count % 2 === 1 ? " wide" : "";
-      }
-
-      // Split the overview on 。 or ； (not inside brackets) into short bullets.
-      function bullets(text) {
-        var s = String(text == null ? "" : text);
-        var out = [];
-        var buf = "";
-        var depth = 0;
-        var i, ch;
-        for (i = 0; i < s.length; i++) {
-          ch = s.charAt(i);
-          if ("（([【「".indexOf(ch) !== -1) depth++;
-          else if ("）)]】」".indexOf(ch) !== -1 && depth > 0) depth--;
-          if ((ch === "。" || ch === "；") && depth === 0) {
-            if (buf.trim()) out.push(buf.trim());
-            buf = "";
-          } else {
-            buf += ch;
-          }
-        }
-        if (buf.trim()) out.push(buf.trim());
-        return out;
-      }
-
-      function renderSummary(overview, summaryGroups) {
-        var groups = summaryGroups && Array.isArray(summaryGroups.groups) ? summaryGroups.groups : null;
-        var grouped = groups && groups.some(function (group) {
-          return group && Array.isArray(group.items) && group.items.some(has);
-        });
-        if (grouped) {
-          var win = has(summaryGroups.window)
-            ? '<p class="win">' + esc(summaryGroups.window) + "</p>"
-            : "";
-          var body = groups.map(function (group, index) {
-            var items = group && Array.isArray(group.items) ? group.items.filter(has) : [];
-            if (!items.length) return "";
-            var n = index % 4 + 1;
-            var count = has(group.count) ? '<span class="cnt">' + esc(group.count) + "</span>" : "";
-            return '<div class="grp c' + n + '"><h3>' + esc(group.title) + count + "</h3><ul>"
-              + items.map(function (item) { return "<li>" + esc(item) + "</li>"; }).join("")
-              + "</ul></div>";
-          }).join("");
-          return '<div class="summary"><h2>今日摘要</h2>' + win + body + "</div>";
-        }
-        var items = bullets(overview);
-        if (!items.length) return "";
-        return '<div class="summary"><h2>今日摘要</h2><ul>'
-          + items.map(function (b) { return "<li>" + esc(b) + "</li>"; }).join("")
-          + "</ul></div>";
-      }
-
-      function renderToc(showPoliceIt, showOpinion) {
-        return '<nav class="toc" aria-label="目錄">'
-          + '<a href="#cyber">一、資安警訊</a>'
-          + '<a href="#drone">二、無人機</a>'
-          + (showPoliceIt ? '<a href="#police-it">三、警政資訊與智慧警政</a>' : "")
-          + '<a href="#facebook">四、Facebook 粉專</a>'
-          + '<a href="#threads">五、Threads</a>'
-          + (showOpinion ? '<a href="#opinion-dist">六、本局輿情分布</a>' : "")
-          + '<a href="#top">↑ 頂部</a>'
-          + "</nav>";
-      }
-
-      function renderCyber(items) {
-        return grid(items.map(function (item, index) {
-          var tone = toneOf(item);
-          var heading = has(item && item.title) ? item.title : "（無標題）";
-          return '<article class="card ' + tone + wide(index, items.length) + '">'
-            + badge(item && item.level, tone)
-            + title(item, heading)
-            + source(item && item.sourceTime)
-            + field("影響對象", item && item.impact)
-            + field("建議處置", item && item.action, "act")
-            + "</article>";
-        }).join(""));
-      }
-
-      function renderDrone(items) {
-        return grid(items.map(function (item, index) {
-          var heading = has(item && item.title) ? item.title : "（無標題）";
-          return '<article class="card neutral' + wide(index, items.length) + '">'
-            + badge(item && item.category, "neutral")
-            + title(item, heading)
-            + source(item && item.sourceTime)
-            + field("重點摘要", item && item.summary)
-            + "</article>";
-        }).join(""));
-      }
-
-      function renderFacebook(items) {
-        return grid(items.map(function (item, index) {
-          var heading = has(item && item.summary) ? item.summary : (has(item && item.id) ? item.id : "貼文");
-          var meta = [item && item.id, item && item.time].filter(has).join("｜");
-          var tone = (item && item.unit && String(item.unit).indexOf("本局") !== -1) ? "warning" : "neutral";
-          return '<article class="card ' + tone + wide(index, items.length) + '">'
-            + badge(item && item.unit, tone)
-            + title(item, heading)
-            + source(meta)
-            + "</article>";
-        }).join(""));
-      }
-
-      function renderPoliceIt(items) {
-        return grid(items.map(function (item, index) {
-          var heading = has(item && item.title) ? item.title : "（無標題）";
-          return '<article class="card police' + wide(index, items.length) + '">'
-            + (has(item && item.category) ? '<span class="badge police">' + esc(item.category) + "</span>" : "")
-            + title(item, heading)
-            + source(item && item.sourceTime)
-            + field("摘要", item && item.summary)
-            + field("對本局資訊室的意義", item && item.meaning, "act")
-            + "</article>";
-        }).join(""));
-      }
-
-      function policeSection(policeIt) {
-        if (!Array.isArray(policeIt)) return "";
-        return '<section id="police-it">'
-          + "<h2>三、警政資訊與智慧警政</h2>"
-          + (policeIt.length ? renderPoliceIt(policeIt) : '<p class="empty">過去 24 小時無新增</p>')
-          + "</section>";
-      }
-
-      function num(value) {
-        var n = Number(value);
-        return isFinite(n) ? n : 0;
-      }
-
-      function toneKind(tone) {
-        var t = String(tone == null ? "" : tone).trim();
-        if (t === "正面") return "pos";
-        if (t === "負面") return "neg";
-        return "neu";
-      }
-
-      function toneColor(label) {
-        var t = String(label == null ? "" : label).trim();
-        if (t === "正面") return "#16a34a";
-        if (t === "負面") return "#dc2626";
-        return "#94a3b8";
-      }
-
-      function chartBars(rows, colorFor) {
-        var list = asArray(rows);
-        var max = 0;
-        var i;
-        for (i = 0; i < list.length; i++) max = Math.max(max, num(list[i] && list[i].count));
-        return list.map(function (row) {
-          var count = num(row && row.count);
-          var width = max > 0 ? Math.round(count / max * 100) : 0;
-          var color = colorFor(row && row.label);
-          return '<div class="bar"><span class="bl">' + esc(row && row.label) + "</span>"
-            + '<span class="bt"><span class="bf" style="width:' + width + "%;background:" + color + '"></span></span>'
-            + '<span class="bv">' + esc(row && row.count) + "</span></div>";
-        }).join("");
-      }
-
-      function chartBlock(title, total, rows, colorFor) {
-        var sum = has(total) ? '<span>合計 ' + esc(total) + " 則</span>" : "";
-        return '<div class="chart"><h3>' + title + sum + "</h3>" + chartBars(rows, colorFor) + "</div>";
-      }
-
-      function renderOpinion(dist) {
-        if (!dist || dist.show !== true) return "";
-        var bits = [];
-        if (has(dist.window)) bits.push(esc(dist.window));
-        if (has(dist.sourceNote)) bits.push(esc(dist.sourceNote));
-        if (has(dist.total)) bits.push("共 " + esc(dist.total) + " 則");
-        var sub = bits.length ? '<p class="od-sub">' + bits.join("｜") + "</p>" : "";
-        var daily = asArray(dist.daily);
-        var days = daily.map(function (row) {
-          return '<div class="dc"><b>' + esc(row && row.count) + "</b><span>" + esc(row && row.day) + "</span></div>";
-        }).join("");
-        var dailyHtml = daily.length
-          ? '<div class="od-panel"><b>每日則數</b><div class="days' + (daily.length === 7 ? "" : " fit") + '">' + days + "</div></div>"
-          : "";
-        var items = asArray(dist.items);
-        var detail = "";
-        if (Array.isArray(dist.items)) {
-          detail = '<details class="od-detail"><summary>分類明細（' + esc(items.length) + " 則）</summary><ul class=\"items\">"
-            + items.map(function (item) {
-              var meta = [item && item.day, item && item.src].filter(has).map(esc).join("｜");
-              var text = has(item && item.text) ? item.text : "（無內容）";
-              return "<li><div class=\"ih\">"
-                + (meta ? "<span>" + meta + "</span>" : "")
-                + (has(item && item.unit) ? '<span class="chip">' + esc(item.unit) + "</span>" : "")
-                + (has(item && item.topic) ? '<span class="chip">' + esc(item.topic) + "</span>" : "")
-                + (has(item && item.tone) ? '<span class="tone ' + toneKind(item.tone) + '">' + esc(item.tone) + "</span>" : "")
-                + "</div>" + link(item && item.url, text) + "</li>";
-            }).join("")
-            + "</ul></details>";
-        }
-        return '<section id="opinion-dist">'
-          + "<h2>六、本局輿情分布</h2>"
-          + sub
-          + '<div class="charts">'
-          + chartBlock("依單位", dist.total, dist.byUnit, function () { return "#1d4ed8"; })
-          + chartBlock("依主題", dist.total, dist.byTopic, function () { return "#7c3aed"; })
-          + chartBlock("依語氣", dist.total, dist.byTone, toneColor)
-          + "</div>"
-          + dailyHtml
-          + detail
-          + "</section>";
-      }
-
-      function renderThreads(items) {
-        return grid(items.map(function (item, index) {
-          var hot = item && item.unit && String(item.unit).indexOf("本局") !== -1;
-          var tone = hot ? "warning" : "neutral";
-          var label = (hot ? "本局相關・" : "") + (has(item && item.category) ? item.category : "");
-          var heading = has(item && item.summary) ? item.summary : "貼文";
-          return '<article class="card ' + tone + wide(index, items.length) + '">'
-            + badge(label, tone)
-            + title(item, heading)
-            + source(item && item.meta)
-            + "</article>";
-        }).join(""));
-      }
-
-      function buildPage(data) {
-        var notice = String(data.facebookNotice == null ? "" : data.facebookNotice).trim();
-        var noticeHtml = notice
-          ? '<div class="callout info"><strong>今日狀態</strong>' + esc(notice) + "</div>"
-          : "";
-        var fbItems = asArray(data.facebook);
-        var threadsNotice = String(data.threadsSummary == null ? "" : data.threadsSummary).trim();
-        var thItems = asArray(data.threads);
-
-        return ""
-          + renderSummary(data.overview, data.summaryGroups)
-          + renderToc(Array.isArray(data.policeIt), !!(data.opinionDistribution && data.opinionDistribution.show === true))
-          + '<section id="cyber">'
-          + "<h2>一、高風險與國內公務機關資安警訊</h2>"
-          + renderCyber(asArray(data.cyber))
-          + "</section>"
-          + '<section id="drone">'
-          + "<h2>二、無人機資安與國安相關新聞</h2>"
-          + renderDrone(asArray(data.drone))
-          + "</section>"
-          + policeSection(data.policeIt)
-          + '<section id="facebook">'
-          + "<h2>四、社群輿情(臉書)</h2>"
-          + noticeHtml
-          + (fbItems.length || !notice ? renderFacebook(fbItems) : emptyBlock())
-          + "</section>"
-          + '<section id="threads">'
-          + "<h2>五、社群輿情(Threads)</h2>"
-          + (threadsNotice ? '<div class="callout info"><strong>今日概況</strong>' + esc(threadsNotice) + "</div>" : "")
-          + (thItems.length || !threadsNotice ? renderThreads(thItems) : emptyBlock())
-          + "</section>"
-          + renderOpinion(data.opinionDistribution);
-      }
-
-      function showError() {
-        metaEl.textContent = "資料載入失敗，請稍後重新整理頁面。";
-        metaEl.className = "checked error";
-        appEl.hidden = true;
-        appEl.innerHTML = "";
-      }
-
-      fetch(API + "&t=" + Date.now(), { cache: "no-store" })
-        .then(function (res) {
-          if (!res.ok) throw new Error(String(res.status));
-          return res.json();
-        })
-        .then(function (data) {
-          if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("invalid");
-          var heading = "每日資安與警政輿情晨報 — " + String(data.date == null ? "" : data.date);
-          titleEl.textContent = heading;
-          document.title = heading;
-          metaEl.className = "checked";
-          metaEl.textContent = "查核時間：" + String(data.checkedAt == null ? "" : data.checkedAt);
-          appEl.innerHTML = buildPage(data);
-          appEl.hidden = false;
-        })
-        .catch(function () {
-          showError();
-        });
-    })();
-  </script>
+  fetch(API + "&t=" + Date.now(), { cache: "no-store" })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(render).catch(fail);
+})();
+</script>
 </body>
 </html>
