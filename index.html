@@ -95,6 +95,13 @@ dt{font-size:15px;line-height:1.87;color:var(--muted)}
 /* 輿情分布 */
 .bars{margin-top:12px}
 .bars h3{font-size:16px}
+.dist-details{margin-top:18px}
+.dist-details summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--line);border-radius:4px;background:var(--tint);color:var(--navy);font-size:15px;line-height:1.5;font-weight:700}
+.dist-details summary::-webkit-details-marker{display:none}
+.dist-details summary::before{content:"▸";display:inline-block;transition:transform .15s ease}
+.dist-details[open] summary::before{transform:rotate(90deg)}
+.dist-details summary:hover{border-color:var(--navy)}
+.dist-details .list{margin-top:8px}
 .bar{display:grid;grid-template-columns:minmax(84px,34%) 1fr 2em;gap:8px;align-items:center;font-size:15px;margin:4px 0}
 .bar i{display:block;height:12px;border-radius:0 3px 3px 0;background:var(--navy);min-width:2px}
 .bar b{text-align:right;font-variant-numeric:tabular-nums}
@@ -230,10 +237,10 @@ dt{font-size:15px;line-height:1.87;color:var(--muted)}
     return '<section id="opinion" class="small" data-name="七、本局輿情分布"><h2>七、本局輿情分布</h2><p class="meta">' + join([esc(d.window), esc(d.sourceNote), str(d.total) ? "共 " + esc(d.total) + " 則" : ""]) + "</p>"
       + '<div class="none">' + bars("依單位", d.byUnit) + bars("依主題", d.byTopic) + bars("依語氣", d.byTone, true)
       + bars("每日則數", arr(d.daily).map(function (r) { return { label: r.day, count: r.count }; })) + "</div>"
-      + (listed.length ? '<h3 class="subh">近 7 日明細（共 ' + listed.length + ' 則，負面優先）</h3><div class="list">' + listed.map(function (p) {
+      + (listed.length ? '<details class="dist-details"><summary>近 7 日明細（共 ' + listed.length + ' 則，負面優先）— 點此展開</summary><div class="list">' + listed.map(function (p) {
         var x = p[0];
         return '<article class="item" data-item><p>' + linked(x.url, esc(x.text || "（無內容）")) + '</p><p class="meta">' + join([esc(x.tone), esc(x.unit), esc(x.topic), esc(x.day), esc(x.src)]) + "</p></article>";
-      }).join("") + "</div>" : "")
+      }).join("") + "</div></details>" : "")
       + "</section>";
   }
 
