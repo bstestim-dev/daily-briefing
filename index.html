@@ -13,6 +13,7 @@
   --act:#b3261e; --watch:#9a5800; --know:#4a5a70;   /* 需處理／需關注／知悉 */
 }
 *{box-sizing:border-box}
+html{scroll-behavior:smooth}
 body{margin:0;background:#fff;color:var(--ink);font:18px/1.65 "PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",system-ui,sans-serif;line-break:strict;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}
 .wrap{max-width:1040px;margin:0 auto;padding:0 18px 40px}
 h1,h2,h3,p,dl,dd{margin:0}
@@ -22,10 +23,11 @@ a:focus-visible{outline:2px solid var(--link);outline-offset:2px}
 [hidden]{display:none!important}
 
 /* 滑動位置提示 */
-.pos{position:fixed;inset:0 0 auto 0;z-index:10;background:var(--navy);color:#fff;font-size:15px;visibility:hidden}
+.pos{position:fixed;inset:0 0 auto 0;z-index:10;background:var(--navy);color:#fff;font-size:15px;visibility:hidden;min-height:36px}
 .pos.on{visibility:visible}
-.pos div{max-width:1040px;margin:0 auto;padding:7px 18px;display:flex;justify-content:space-between;gap:12px}
-.pos span{color:#c9d5e8;font-variant-numeric:tabular-nums}
+.pos div{max-width:1040px;margin:0 auto;padding:7px 18px;display:flex;justify-content:space-between;gap:12px;line-height:22px}
+.pos b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.pos span{color:#c9d5e8;font-variant-numeric:tabular-nums;white-space:nowrap}
 
 /* 刊頭與今日研判 */
 .head{background:var(--navy);color:#fff}
@@ -40,11 +42,11 @@ a:focus-visible{outline:2px solid var(--link);outline-offset:2px}
 .nums b{display:block;font-size:28px;line-height:1.25;color:#fff;font-variant-numeric:tabular-nums}
 
 /* 區塊標題 */
-section{margin-top:30px;scroll-margin-top:48px}
+section{margin-top:30px;scroll-margin-top:104px}
 #top{scroll-margin-top:0}
 
 /* 快速跳轉目錄 */
-.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.toc{display:flex;flex-wrap:wrap;gap:8px;position:sticky;top:36px;z-index:9;background:rgba(255,255,255,.97);backdrop-filter:blur(6px);padding:10px 0;margin:12px 0 0;border-bottom:1px solid var(--line)}
 .toc a{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 13px;font-size:15px;line-height:1.6;color:var(--ink);text-decoration:none;white-space:nowrap}
 .toc a:hover,.toc a:focus-visible{border-color:var(--navy);color:var(--navy)}
 .moved{padding:12px 0;font-size:16px;line-height:1.6;color:var(--muted)}
@@ -99,6 +101,10 @@ dt{font-size:15px;line-height:1.87;color:var(--muted)}
   .no{font-size:38px}
   .top dl{grid-column:auto;margin:0 0 0 32px;padding:12px 18px;align-self:start}
   .list{display:grid;grid-template-columns:1fr 1fr;gap:0 40px}
+}
+@media (max-width:699px){
+  .toc{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .toc::-webkit-scrollbar{display:none}
 }
 @media print{.pos,.toc{display:none}.top,.item{break-inside:avoid}}
 </style>
