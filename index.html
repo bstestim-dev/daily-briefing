@@ -38,8 +38,17 @@ a:focus-visible{outline:2px solid var(--link);outline-offset:2px}
 .note{padding:0 0 18px;font-size:17px;line-height:1.6;color:#dbe4f2}
 .headline{padding:16px 0 6px;font-size:24px;line-height:1.5;font-weight:700;text-wrap:pretty}
 .nums{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border-top:1px solid #41557a}
-.nums div{padding:10px 0 12px;font-size:15px;line-height:1.35;color:#c9d5e8}
+.nums div,.nums button.kpi{padding:10px 0 12px;font-size:15px;line-height:1.35;color:#c9d5e8}
 .nums b{display:block;font-size:28px;line-height:1.25;color:#fff;font-variant-numeric:tabular-nums}
+.nums button.kpi{appearance:none;border:0;background:transparent;font:inherit;text-align:left;cursor:pointer;border-radius:4px}
+.nums button.kpi:hover{background:rgba(255,255,255,.08)}
+.nums button.kpi[aria-pressed="true"]{background:rgba(255,255,255,.16);outline:2px solid #fff;outline-offset:-2px}
+.nums button.kpi:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.filter-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:12px;padding:10px 12px;background:var(--tint);border:1px solid var(--line);border-radius:4px;scroll-margin-top:104px}
+.filter-bar p{font-size:15px;line-height:1.5;color:var(--navy)}
+.filter-bar button{appearance:none;border:1px solid var(--navy);background:#fff;color:var(--navy);border-radius:999px;padding:3px 12px;font:inherit;font-size:14px;line-height:1.5;cursor:pointer}
+.filter-bar button:hover{background:var(--navy);color:#fff}
+.filter-empty{margin-top:16px;padding:14px 0;font-size:16px;color:var(--muted)}
 
 /* 區塊標題 */
 section{margin-top:30px;scroll-margin-top:104px}
@@ -105,7 +114,7 @@ dt{font-size:15px;line-height:1.87;color:var(--muted)}
 @media (max-width:699px){
   .toc{flex-wrap:wrap;gap:6px;padding:8px 0}
   .toc a{font-size:13.5px;padding:2px 9px;line-height:1.5}
-  section{scroll-margin-top:112px}
+  section,.filter-bar{scroll-margin-top:112px}
 }
 @media print{.pos,.toc{display:none}.top,.item{break-inside:avoid}}
 </style>
@@ -169,7 +178,7 @@ dt{font-size:15px;line-height:1.87;color:var(--muted)}
       var list = arr(data.priority).slice(0, 3);
       if (!list.length) return h + '<p class="none">今日沒有需要主管特別留意的事項。</p></section>';
       return h + list.map(function (p, i) {
-        return '<article class="top" data-item><div class="no">' + (i + 1) + '</div><div><p class="eyebrow">' + chip(p.level) + toneTag(p.sentiment) + '<span class="meta">' + esc(p.source) + "</span></p><h3>" + linked(p.url, esc(p.title)) + "</h3><p>" + rich(p.what) + "</p></div><dl>"
+        return '<article class="top" data-item data-level="' + esc(p.level) + '"><div class="no">' + (i + 1) + '</div><div><p class="eyebrow">' + chip(p.level) + toneTag(p.sentiment) + '<span class="meta">' + esc(p.source) + "</span></p><h3>" + linked(p.url, esc(p.title)) + "</h3><p>" + rich(p.what) + "</p></div><dl>"
           + row("本局關聯", p.relation) + row("建議", p.action, "do") + "</dl></article>";
       }).join("")
         + '<p class="legend">需處理：已影響本局或有期限｜需關注：可能影響本局，宜先了解｜知悉：供參考。本分級僅供閱讀晨報使用，非資通安全事件通報等級。</p></section>';
@@ -185,7 +194,7 @@ dt{font-size:15px;line-height:1.87;color:var(--muted)}
     if (!title) { title = body; body = ""; }
     var advice = str(x.advice) || str(x.action) || str(x.meaning);
     var label = str(x.category);
-    return '<article class="item" data-item><h3>' + (str(x.attention) === "知悉" ? "" : chip(x.attention)) + toneTag(x.sentiment) + linked(x.url, rich(title || "（無標題）")) + "</h3>"
+    return '<article class="item" data-item data-attention="' + esc(x.attention) + '"><h3>' + (str(x.attention) === "知悉" ? "" : chip(x.attention)) + toneTag(x.sentiment) + linked(x.url, rich(title || "（無標題）")) + "</h3>"
       + (body ? "<p>" + rich(body) + "</p>" : "")
       + (advice ? '<p class="adv"><b>建議：</b>' + rich(advice) + "</p>" : "")
       + '<p class="meta">' + join([esc(label), esc(x.sourceTime || x.meta || [x.id, x.time].map(str).filter(Boolean).join("｜"))].filter(Boolean)) + "</p></article>";
@@ -244,7 +253,9 @@ dt{font-size:15px;line-height:1.87;color:var(--muted)}
     var items = [];
     document.querySelectorAll("section[data-name]").forEach(function (s) {
       var list = s.querySelectorAll("[data-item]");
-      list.forEach(function (el, i) { items.push([el, s.dataset.name, (i + 1) + " / " + list.length]); });
+      var visible = [];
+      list.forEach(function (el) { if (!el.hidden && !el.closest("[hidden]")) visible.push(el); });
+      visible.forEach(function (el, i) { items.push([el, s.dataset.name, (i + 1) + " / " + visible.length]); });
     });
     var waiting = false;
     function update() {
@@ -256,7 +267,10 @@ dt{font-size:15px;line-height:1.87;color:var(--muted)}
       $("pos").classList.toggle("on", show);
       if (show) { $("pos-name").textContent = cur[1]; $("pos-num").textContent = cur[2]; }
     }
-    window.addEventListener("scroll", function () { if (!waiting) { waiting = true; requestAnimationFrame(update); } }, { passive: true });
+    if (!trackPosition.bound) {
+      trackPosition.bound = true;
+      window.addEventListener("scroll", function () { if (!waiting) { waiting = true; requestAnimationFrame(update); } }, { passive: true });
+    }
     update();
   }
 
@@ -289,7 +303,10 @@ dt{font-size:15px;line-height:1.87;color:var(--muted)}
     $("nums").innerHTML = (graded
       ? Object.keys(LEVELS).map(function (k) { return [k, levels.filter(function (l) { return l === k; }).length]; })
       : [["本局輿情", bureau.length], ["資安", cyber.length], ["警政資訊", police.length], ["無人機", drone.length]]
-    ).map(function (n) { return "<div><b>" + n[1] + "</b>" + n[0] + "</div>"; }).join("");
+    ).map(function (n) {
+      if (!graded) return "<div><b>" + n[1] + "</b>" + n[0] + "</div>";
+      return '<button type="button" class="kpi" data-level="' + n[0] + '" aria-pressed="false"><b>' + n[1] + "</b>" + n[0] + "</button>";
+    }).join("");
     $("nums").hidden = false;
     $("app").innerHTML = priorityHtml(data)
       + section("bureau", "二、本局相關輿情", sorted(bureau))
@@ -300,6 +317,79 @@ dt{font-size:15px;line-height:1.87;color:var(--muted)}
       + distHtml(data.opinionDistribution)
       + statusHtml(data);
     $("app").insertAdjacentHTML("afterbegin", tocHtml());
+    document.querySelector(".toc").insertAdjacentHTML("afterend", '<div id="filter-bar" class="filter-bar" hidden><p id="filter-text"></p><button type="button" id="filter-clear">顯示全部</button></div><p id="filter-empty" class="filter-empty" hidden></p>');
+    bindFilters();
+    trackPosition();
+  }
+
+  var filterLevel = "";
+  function bindFilters() {
+    $("nums").onclick = function (e) {
+      var btn = e.target.closest("button.kpi");
+      if (!btn) return;
+      var level = btn.getAttribute("data-level");
+      applyFilter(filterLevel === level ? "" : level, true);
+    };
+    $("filter-clear").onclick = function () { applyFilter("", false); };
+    $("app").onclick = function (e) {
+      var link = e.target.closest('.toc a[href="#opinion"]');
+      if (link && filterLevel) applyFilter("", false);
+    };
+  }
+  function applyFilter(level, scroll) {
+    filterLevel = level;
+    document.querySelectorAll("main section h2").forEach(function (h2) {
+      if (!h2.dataset.label) h2.dataset.label = h2.innerHTML;
+    });
+    var buttons = document.querySelectorAll("button.kpi");
+    buttons.forEach(function (btn) {
+      btn.setAttribute("aria-pressed", level && btn.getAttribute("data-level") === level ? "true" : "false");
+    });
+    var shown = 0;
+    document.querySelectorAll("#priority [data-item]").forEach(function (el) {
+      var match = !level || el.getAttribute("data-level") === level;
+      el.hidden = !match;
+      if (level && match) shown++;
+    });
+    document.querySelectorAll("section .item[data-item]").forEach(function (el) {
+      if (el.closest("#opinion")) return;
+      var match = !level || el.getAttribute("data-attention") === level;
+      el.hidden = !match;
+      if (level && match) shown++;
+    });
+    document.querySelectorAll("main section").forEach(function (sec) {
+      if (!level) { sec.hidden = false; return; }
+      if (sec.id === "opinion") { sec.hidden = true; return; }
+      var items = sec.querySelectorAll("[data-item]");
+      var visible = 0;
+      items.forEach(function (el) { if (!el.hidden && !el.classList.contains("moved")) visible++; });
+      sec.hidden = visible === 0;
+      var span = sec.querySelector("h2 span");
+      if (span && !sec.hidden) span.textContent = visible + " 則";
+    });
+    document.querySelectorAll(".moved, .legend, .tail").forEach(function (el) { el.hidden = !!level; });
+    if (!level) {
+      document.querySelectorAll("main section h2").forEach(function (h2) {
+        if (h2.dataset.label) h2.innerHTML = h2.dataset.label;
+      });
+    }
+    document.querySelectorAll(".toc a").forEach(function (a) {
+      var id = (a.getAttribute("href") || "").slice(1);
+      var sec = id && document.getElementById(id);
+      a.hidden = !!(level && sec && sec.hidden && id !== "opinion");
+    });
+    var bar = $("filter-bar");
+    var empty = $("filter-empty");
+    if (!level) {
+      bar.hidden = true;
+      empty.hidden = true;
+    } else {
+      $("filter-text").textContent = "目前只顯示「" + level + "」（共 " + shown + " 則）";
+      bar.hidden = false;
+      empty.hidden = shown !== 0;
+      empty.textContent = shown ? "" : "本日無「" + level + "」項目。";
+      if (scroll) bar.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
     trackPosition();
   }
   // 目錄只列頁面上實際有的章節
